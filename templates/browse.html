@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Browse Skills{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Browse Skills</h1>
+        <p class="page-sub">Discover what others can teach you</p>
+    </div>
+</div>
+
+<!-- ── Search & Filter Bar ── -->
+<form method="GET" action="{{ url_for('browse') }}" class="search-bar">
+    <input type="text" name="search" value="{{ search }}"
+           placeholder="Search skill name..."
+           class="search-input">
+
+    <select name="category" class="search-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>
+                {{ cat }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+
+    {% if search or selected_category %}
+        <a href="{{ url_for('browse') }}" class="btn btn-ghost">Clear ✕</a>
+    {% endif %}
+</form>
+
+<!-- ── Results Count ── -->
+<p class="results-count">
+    {% if skills %}
+        Showing <strong>{{ skills|length }}</strong> skill{{ 's' if skills|length != 1 }}
+        {% if search %}matching "<em>{{ search }}</em>"{% endif %}
+        {% if selected_category %}in <em>{{ selected_category }}</em>{% endif %}
+    {% endif %}
+</p>
+
+<!-- ── Skills Grid ── -->
+{% if skills %}
+    <div class="browse-grid">
+        {% for skill in skills %}
+        <div class="browse-card">
+            <div class="browse-card-header">
+                <span class="browse-category">{{ skill.category }}</span>
+                <span class="badge badge-{{ skill.proficiency|lower }}">{{ skill.proficiency }}</span>
+            </div>
+
+            <h3 class="browse-skill-name">{{ skill.skill_name }}</h3>
+
+            <div class="browse-user">
+                <span class="user-avatar">{{ skill.full_name[0] }}</span>
+                <div>
+                    <a href="{{ url_for('profile', user_id=skill.user_id) }}" class="user-link">
+                        {{ skill.full_name }}
+                    </a>
+                    {% if skill.location %}
+                        <span class="user-location">📍 {{ skill.location }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if skill.description %}
+                <p class="browse-desc">{{ skill.description[:120] }}{% if skill.description|length > 120 %}...{% endif %}</p>
+            {% endif %}
+
+            <a href="{{ url_for('send_request', receiver_id=skill.user_id, skill_wanted_id=skill.skill_id) }}"
+               class="btn btn-primary btn-full">
+                Request Exchange →
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <p>No skills found{% if search %} for "{{ search }}"{% endif %}.</p>
+        {% if search or selected_category %}
+            <a href="{{ url_for('browse') }}" class="btn btn-outline">Clear filters</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Send Request{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Send Exchange Request</h1>
+        <p class="page-sub">Propose a skill swap to {{ receiver.full_name }}</p>
+    </div>
+    <a href="{{ url_for('browse') }}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-wrapper">
+
+    <!-- Exchange Summary Card -->
+    <div class="exchange-preview">
+        <div class="exchange-side">
+            <div class="exchange-side-label">You want to learn</div>
+            <div class="exchange-skill-name">{{ wanted_skill.skill_name }}</div>
+            <div class="exchange-from">from {{ receiver.full_name }}</div>
+        </div>
+        <div class="exchange-divider">⇄</div>
+        <div class="exchange-side">
+            <div class="exchange-side-label">You will teach</div>
+            <div class="exchange-skill-name">(select below)</div>
+        </div>
+    </div>
+
+    {% if my_skills %}
+        <form method="POST"
+              action="{{ url_for('send_request', receiver_id=receiver_id, skill_wanted_id=skill_wanted_id) }}"
+              class="main-form">
+
+            <div class="form-group">
+                <label for="skill_offered_id">Which skill will you offer in return? <span class="required">*</span></label>
+                <select id="skill_offered_id" name="skill_offered_id" class="form-input" required>
+                    <option value="">— Choose a skill you can teach —</option>
+                    {% for skill in my_skills %}
+                        <option value="{{ skill.skill_id }}">
+                            {{ skill.skill_name }} ({{ skill.proficiency }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Personal Message <span class="optional">(optional)</span></label>
+                <textarea id="message" name="message" rows="4"
+                          class="form-input"
+                          placeholder="Introduce yourself and explain why this exchange would be great..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Send Request →</button>
+                <a href="{{ url_for('browse') }}" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">⚠️</div>
+            <p>You need to add at least one skill before sending an exchange request.</p>
+            <a href="{{ url_for('add_skill') }}" class="btn btn-primary">Add a Skill First</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

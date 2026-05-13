@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Add Skill{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Add a Skill</h1>
+        <p class="page-sub">List a skill you can teach others</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-wrapper">
+    <form method="POST" action="{{ url_for('add_skill') }}" class="main-form">
+
+        <div class="form-group">
+            <label for="skill_name">Skill Name <span class="required">*</span></label>
+            <input type="text" id="skill_name" name="skill_name"
+                   placeholder="e.g. Python Programming, Guitar, Sketching"
+                   required class="form-input"
+                   list="skill-suggestions">
+            <!-- Datalist provides autocomplete from existing skills -->
+            <datalist id="skill-suggestions">
+                {% for skill in all_skills %}
+                    <option value="{{ skill.skill_name }}">
+                {% endfor %}
+            </datalist>
+            <small class="form-hint">Start typing — existing skills will appear as suggestions</small>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category <span class="required">*</span></label>
+            <select id="category" name="category" class="form-input" required>
+                <option value="">— Select a category —</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="proficiency">Proficiency Level</label>
+            <select id="proficiency" name="proficiency" class="form-input">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4"
+                      class="form-input"
+                      placeholder="Describe what you can teach, your experience, teaching style, etc."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Skill →</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

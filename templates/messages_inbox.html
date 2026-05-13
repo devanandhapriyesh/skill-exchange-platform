@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">💬 Messages</h1>
+        <p class="page-sub">Your active skill exchange conversations</p>
+    </div>
+    {% if total_unread > 0 %}
+        <div class="unread-banner">
+            <span class="unread-dot"></span>
+            {{ total_unread }} unread message{{ 's' if total_unread != 1 }}
+        </div>
+    {% endif %}
+</div>
+
+{% if conversations %}
+    <div class="inbox-list">
+        {% for conv in conversations %}
+        <a href="{{ url_for('chat', request_id=conv.request_id) }}"
+           class="inbox-card {% if conv.unread_count > 0 %}inbox-card-unread{% endif %}">
+
+            <!-- Avatar -->
+            <div class="inbox-avatar">
+                {{ conv.other_user_name[0].upper() }}
+            </div>
+
+            <!-- Main content -->
+            <div class="inbox-body">
+                <div class="inbox-top">
+                    <span class="inbox-name">{{ conv.other_user_name }}</span>
+                    {% if conv.last_message_time %}
+                        <span class="inbox-time muted">
+                            {{ conv.last_message_time.strftime('%b %d, %H:%M') }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Skill exchange badge -->
+                <div class="inbox-exchange">
+                    <span class="skill-pill-xs">{{ conv.skill_offered }}</span>
+                    <span class="arrow-xs">⇄</span>
+                    <span class="skill-pill-xs pill-wanted-xs">{{ conv.skill_wanted }}</span>
+                </div>
+
+                <!-- Message preview -->
+                <p class="inbox-preview">
+                    {% if conv.last_message %}
+                        {{ conv.last_message[:90] }}{% if conv.last_message|length > 90 %}…{% endif %}
+                    {% else %}
+                        <em class="muted">No messages yet — say hello!</em>
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Unread badge -->
+            {% if conv.unread_count > 0 %}
+                <div class="inbox-unread-badge">{{ conv.unread_count }}</div>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">💬</div>
+        <p>No conversations yet.</p>
+        <p class="muted" style="font-size:0.9rem">
+            Accept a skill exchange request (or have yours accepted) to start chatting.
+        </p>
+        <a href="{{ url_for('browse') }}" class="btn btn-primary" style="margin-top:1rem">Browse Skills</a>
+    </div>
+{% endif %}
+{% endblock %}

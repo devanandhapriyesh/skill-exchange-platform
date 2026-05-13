@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other_user_name }}{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper">
+
+    <!-- ── Chat Header ── -->
+    <div class="chat-header">
+        <a href="{{ url_for('messages_inbox') }}" class="chat-back">← Back</a>
+
+        <div class="chat-header-info">
+            <div class="chat-avatar">{{ other_user_name[0].upper() }}</div>
+            <div>
+                <div class="chat-partner-name">
+                    <a href="{{ url_for('profile', user_id=other_user_id) }}">{{ other_user_name }}</a>
+                </div>
+                <div class="chat-exchange-label">
+                    <span class="skill-pill-xs">{{ exchange.skill_offered }}</span>
+                    <span class="arrow-xs">⇄</span>
+                    <span class="skill-pill-xs pill-wanted-xs">{{ exchange.skill_wanted }}</span>
+                </div>
+            </div>
+        </div>
+
+        <a href="{{ url_for('leave_review', request_id=request_id) }}"
+           class="btn btn-sm btn-outline" style="margin-left:auto">★ Leave Review</a>
+    </div>
+
+    <!-- ── Message Thread ── -->
+    <div class="chat-thread" id="chat-thread">
+        {% if not chat_messages %}
+            <div class="chat-empty">
+                <div style="font-size:2.5rem">👋</div>
+                <p>No messages yet. Start the conversation!</p>
+            </div>
+        {% endif %}
+
+        {% for msg in chat_messages %}
+            {% set is_mine = (msg.sender_id == session.user_id) %}
+            <div class="msg-row {% if is_mine %}msg-mine{% else %}msg-theirs{% endif %}">
+
+                {% if not is_mine %}
+                    <div class="msg-avatar">{{ msg.sender_name[0].upper() }}</div>
+                {% endif %}
+
+                <div class="msg-bubble {% if is_mine %}bubble-mine{% else %}bubble-theirs{% endif %}">
+                    <p class="msg-text">{{ msg.message_text }}</p>
+                    <span class="msg-time">
+                        {{ msg.sent_at.strftime('%b %d, %H:%M') }}
+                        {% if is_mine %}
+                            {% if msg.is_read %} · ✓✓ Read{% else %} · ✓ Sent{% endif %}
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if is_mine %}
+                    <div class="msg-avatar avatar-mine">{{ msg.sender_name[0].upper() }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── Message Input ── -->
+    <div class="chat-input-bar">
+        <form method="POST" action="{{ url_for('chat', request_id=request_id) }}"
+              class="chat-form" id="chat-form">
+            <textarea name="message_text"
+                      id="msg-input"
+                      class="chat-textarea"
+                      placeholder="Type a message…"
+                      rows="1"
+                      required
+                      autocomplete="off"></textarea>
+            <button type="submit" class="btn btn-primary chat-send-btn">Send ↑</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Auto-scroll to bottom of chat
+const thread = document.getElementById('chat-thread');
+if (thread) thread.scrollTop = thread.scrollHeight;
+
+// Auto-resize textarea
+const ta = document.getElementById('msg-input');
+if (ta) {
+    ta.addEventListener('input', () => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+    });
+    // Submit on Enter (Shift+Enter for newline)
+    ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (ta.value.trim()) document.getElementById('chat-form').submit();
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Leave a Review{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Leave a Review</h1>
+        <p class="page-sub">Share your experience with {{ reviewee_name }}</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-wrapper">
+
+    <!-- Exchange Summary -->
+    <div class="review-exchange-summary">
+        <div class="res-label">Exchange:</div>
+        <span class="skill-pill">{{ exchange.skill_offered }}</span>
+        <span class="arrow">⇄</span>
+        <span class="skill-pill pill-wanted">{{ exchange.skill_wanted }}</span>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('leave_review', request_id=request_id) }}"
+          class="main-form">
+
+        <div class="form-group">
+            <label>Rating for {{ reviewee_name }} <span class="required">*</span></label>
+            <div class="star-rating">
+                {% for i in range(5, 0, -1) %}
+                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
+                <label for="star{{ i }}" title="{{ i }} star{{ 's' if i != 1 }}">★</label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="comments">Your Feedback</label>
+            <textarea id="comments" name="comments" rows="5"
+                      class="form-input"
+                      placeholder="Describe your experience — was the teacher helpful? Did you learn well?"></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Review →</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

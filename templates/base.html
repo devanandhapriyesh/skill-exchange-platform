@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SkillSwap{% endblock %} — Skill Exchange Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Navigation Bar ── -->
+<nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">
+        <span class="brand-icon">⇄</span> SkillSwap
+    </a>
+    <div class="nav-links">
+        {% if session.user_id %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('browse') }}">Browse Skills</a>
+            <a href="{{ url_for('add_skill') }}">+ Add Skill</a>
+            <a href="{{ url_for('messages_inbox') }}" class="nav-messages-link" id="nav-messages-link">
+                💬 Messages
+                <span class="nav-badge" id="nav-unread-badge" style="display:none">0</span>
+            </a>
+            <a href="{{ url_for('profile', user_id=session.user_id) }}">My Profile</a>
+            <a href="{{ url_for('logout') }}" class="btn-nav-logout">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}" class="btn-nav-primary">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- ── Flash Messages ── -->
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                    <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<!-- ── Page Content ── -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+    <p>SkillSwap Platform &mdash; DBMS Mini Project &mdash; CS Department</p>
+</footer>
+
+</body>
+{% if session.user_id %}
+<script>
+// Poll for unread messages every 30 seconds and update nav badge
+function updateUnreadBadge() {
+    fetch('/messages/unread_count')
+        .then(r => r.json())
+        .then(data => {
+            const badge = document.getElementById('nav-unread-badge');
+            if (badge) {
+                if (data.unread > 0) {
+                    badge.textContent = data.unread;
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        })
+        .catch(() => {});
+}
+updateUnreadBadge();
+setInterval(updateUnreadBadge, 30000);
+</script>
+{% endif %}
+</body>
+</html>

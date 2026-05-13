@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ user.full_name }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="profile-wrapper">
+
+    <!-- Profile Header -->
+    <div class="profile-header-card">
+        <div class="profile-avatar">{{ user.full_name[0] }}</div>
+        <div class="profile-info">
+            <h1>{{ user.full_name }}</h1>
+            {% if user.location %}
+                <p class="profile-location">📍 {{ user.location }}</p>
+            {% endif %}
+            {% if user.bio %}
+                <p class="profile-bio">{{ user.bio }}</p>
+            {% endif %}
+            <p class="profile-joined">Member since {{ user.created_at.strftime('%B %Y') }}</p>
+        </div>
+        {% if avg_rating %}
+        <div class="profile-rating">
+            <div class="rating-num">{{ avg_rating }}</div>
+            <div class="rating-stars">
+                {% for i in range(1, 6) %}
+                    <span class="star {% if i <= avg_rating|round %}filled{% endif %}">★</span>
+                {% endfor %}
+            </div>
+            <div class="rating-count">{{ reviews|length }} review{{ 's' if reviews|length != 1 }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="profile-body">
+
+        <!-- Skills Section -->
+        <section class="profile-section">
+            <h2>Skills Offered</h2>
+            {% if skills %}
+                <div class="skills-grid">
+                    {% for skill in skills %}
+                    <div class="skill-card">
+                        <div class="skill-card-top">
+                            <span class="skill-name">{{ skill.skill_name }}</span>
+                            <span class="badge badge-{{ skill.proficiency|lower }}">{{ skill.proficiency }}</span>
+                        </div>
+                        <span class="skill-category">{{ skill.category }}</span>
+                        {% if skill.description %}
+                            <p class="skill-desc">{{ skill.description }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">No skills listed yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- Reviews Section -->
+        <section class="profile-section">
+            <h2>Reviews</h2>
+            {% if reviews %}
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">{{ review.reviewer_name[0] }}</div>
+                            <div>
+                                <strong>{{ review.reviewer_name }}</strong>
+                                <div class="review-stars">
+                                    {% for i in range(1, 6) %}
+                                        <span class="star {% if i <= review.rating %}filled{% endif %}">★</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <span class="review-date muted">{{ review.created_at.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        {% if review.comments %}
+                            <p class="review-comment">"{{ review.comments }}"</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">No reviews yet.</p>
+            {% endif %}
+        </section>
+
+    </div>
+</div>
+{% endblock %}
